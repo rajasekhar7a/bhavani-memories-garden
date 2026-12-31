@@ -427,14 +427,20 @@
     }
 
     async function loadScratchStates() {
-      const { data, error } = await supabase
-        .from('scratch_states')
-        .select('target_type, target_id, revealed')
-        .eq('revealed', true);
-      if (error) return;
-      scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
-      scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
-    }
+  if (!currentUser) {
+    scratchedFolders = new Set();
+    scratchedPhotos = new Set();
+    return;
+  }
+  const { data, error } = await supabase
+    .from('scratch_states')
+    .select('target_type, target_id, revealed')
+    .eq('user_id', currentUser.id)
+    .eq('revealed', true);
+  if (error) return;
+  scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
+  scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
+}
 
     function renderFolders() {
       const grid = document.getElementById('folders-grid');
@@ -561,15 +567,14 @@
       else { lbIndex = Math.min(lbIndex, lbList.length - 1); updateLightbox(); }
     }
 
-    async function initSession() {
-      const { data } = await supabase.auth.getSession();
-      currentUser = data?.session?.user || null;
-      if (!currentUser) {
-        if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
-        document.getElementById('login-screen').classList.remove('hidden');
-        document.getElementById('app-shell').classList.add('hidden');
-        return;
-      }
+    if (!currentUser) {
+  if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
+  scratchedFolders = new Set();
+  scratchedPhotos = new Set();
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('app-shell').classList.add('hidden');
+  return;
+}
       const { data: profile } = await supabase.from('profiles').select('role, display_name').eq('id', currentUser.id).single();
       currentRole = (profile?.role || 'viewer').toLowerCase();
       document.getElementById('active-user-pill').textContent = `${profile?.display_name || currentUser.email} (${currentRole})`;
@@ -580,17 +585,19 @@
 
       if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
       activeChannel = supabase.channel('garden-sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'scratch_states' }, async () => {
-          await loadScratchStates();
-          if (activeFolderId) renderFolderPhotos();
-          else renderFolders();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, async () => {
-          await loadPhotosFromSupabase();
-          if (activeFolderId) renderFolderPhotos();
-          else renderFolders();
-        })
-        .subscribe();
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'scratch_states' }, async (payload) => {
+    const rowUserId = payload.new?.user_id || payload.old?.user_id;
+    if (rowUserId && rowUserId !== currentUser.id) return;
+    await loadScratchStates();
+    if (activeFolderId) renderFolderPhotos();
+    else renderFolders();
+  })
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, async () => {
+    await loadPhotosFromSupabase();
+    if (activeFolderId) renderFolderPhotos();
+    else renderFolders();
+  })
+  .subscribe();
     }
 
     initPetals();
