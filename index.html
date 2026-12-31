@@ -564,8 +564,6 @@
       showToast('Photo deleted', 'info');
       if (!lbList.length) document.getElementById('lightbox').classList.add('hidden');
       else { lbIndex = Math.min(lbIndex, lbList.length - 1); updateLightbox(); }
-    }
-
     if (!currentUser) {
   if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
   scratchedFolders = new Set();
@@ -598,7 +596,6 @@
   })
   .subscribe();
     }
-
     initPetals();
     initSession();
 
