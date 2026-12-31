@@ -210,7 +210,7 @@
   <div id="app-shell" class="hidden">
     <header class="top-bar">
       <div class="glass top-bar-inner">
-        <button id="brand-home-btn" class="brand-mini">Bhavani's Memories Garden</button>
+        <button type="button" id="brand-home-btn" class="brand-mini">Bhavani's Memories Garden</button>
         <div class="top-actions">
           <span class="user-pill" id="active-user-pill">Bhanu</span>
           <button type="button" id="logout-btn" class="btn-secondary">Logout</button>
@@ -314,6 +314,7 @@
     let scratchedFolders = new Set();
     let scratchedPhotos = new Set();
     let activeChannel = null;
+    let isSyncingSession = false;
 
     let lbList = [];
     let lbIndex = 0;
@@ -351,13 +352,14 @@
 
     async function syncScratchToDB(targetType, targetId) {
       if (!currentUser) return;
-      await supabase.from('scratch_states').upsert({
+      const { error } = await supabase.from('scratch_states').upsert({
         user_id: currentUser.id,
         target_type: targetType,
         target_id: targetId,
         revealed: true,
         updated_at: new Date().toISOString()
       }, { onConflict: 'user_id,target_type,target_id' });
+      if (error) showToast(error.message, 'error');
     }
 
     function attachScratchCanvas(canvas, labelText, targetType, targetId) {
@@ -427,20 +429,20 @@
     }
 
     async function loadScratchStates() {
-  if (!currentUser) {
-    scratchedFolders = new Set();
-    scratchedPhotos = new Set();
-    return;
-  }
-  const { data, error } = await supabase
-    .from('scratch_states')
-    .select('target_type, target_id, revealed')
-    .eq('user_id', currentUser.id)
-    .eq('revealed', true);
-  if (error) return;
-  scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
-  scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
-}
+      if (!currentUser) {
+        scratchedFolders = new Set();
+        scratchedPhotos = new Set();
+        return;
+      }
+      const { data, error } = await supabase
+        .from('scratch_states')
+        .select('target_type, target_id, revealed')
+        .eq('user_id', currentUser.id)
+        .eq('revealed', true);
+      if (error) { showToast(error.message, 'error'); return; }
+      scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
+      scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
+    }
 
     function renderFolders() {
       const grid = document.getElementById('folders-grid');
@@ -545,9 +547,12 @@
 
     function updateLightbox() {
       const item = lbList[lbIndex];
-      document.getElementById('lb-img').src = item.url;
+      if (!item) return;
+      const img = document.getElementById('lb-img');
+      img.src = item.url;
+      document.getElementById('lb-title').textContent = item.caption || 'Photo';
       document.getElementById('lb-counter').textContent = `${lbIndex + 1} / ${lbList.length}`;
-      document.getElementById('lb-img').style.transform = `translate(${panX}px,${panY}px) scale(${zoomScale})`;
+      img.style.transform = `translate(${panX}px,${panY}px) scale(${zoomScale})`;
       document.getElementById('zoom-reset-btn').textContent = `${Math.round(zoomScale * 100)}%`;
     }
 
@@ -566,39 +571,79 @@
       if (!lbList.length) document.getElementById('lightbox').classList.add('hidden');
       else { lbIndex = Math.min(lbIndex, lbList.length - 1); updateLightbox(); }
     }
-async function initSession() {
-    if (!currentUser) {
-  if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
-  scratchedFolders = new Set();
-  scratchedPhotos = new Set();
-  document.getElementById('login-screen').classList.remove('hidden');
-  document.getElementById('app-shell').classList.add('hidden');
-  return;
-}
-      const { data: profile } = await supabase.from('profiles').select('role, display_name').eq('id', currentUser.id).single();
-      currentRole = (profile?.role || 'viewer').toLowerCase();
-      document.getElementById('active-user-pill').textContent = `${profile?.display_name || currentUser.email} (${currentRole})`;
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      await Promise.all([loadPhotosFromSupabase(), loadScratchStates()]);
-      renderFolders();
 
-      if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
-      activeChannel = supabase.channel('garden-sync')
-  .on('postgres_changes', { event: '*', schema: 'public', table: 'scratch_states' }, async (payload) => {
-    const rowUserId = payload.new?.user_id || payload.old?.user_id;
-    if (rowUserId && rowUserId !== currentUser.id) return;
-    await loadScratchStates();
-    if (activeFolderId) renderFolderPhotos();
-    else renderFolders();
-  })
-  .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, async () => {
-    await loadPhotosFromSupabase();
-    if (activeFolderId) renderFolderPhotos();
-    else renderFolders();
-  })
-  .subscribe();
+    async function initSession(sessionOverride = undefined) {
+      if (isSyncingSession) return;
+      isSyncingSession = true;
+      try {
+        let session = sessionOverride;
+        if (session === undefined) {
+          const { data } = await supabase.auth.getSession();
+          session = data.session;
+        }
+        currentUser = session?.user || null;
+
+        if (!currentUser) {
+          if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
+          scratchedFolders = new Set();
+          scratchedPhotos = new Set();
+          currentRole = 'viewer';
+          activeFolderId = null;
+          document.getElementById('folder-view').classList.add('hidden');
+          document.getElementById('dashboard-view').classList.add('hidden');
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('login-screen').classList.remove('hidden');
+          return;
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('role, display_name')
+          .eq('id', currentUser.id)
+          .maybeSingle();
+        if (profileError) showToast(profileError.message, 'error');
+
+        currentRole = (profile?.role || 'viewer').toLowerCase();
+        document.getElementById('active-user-pill').textContent =
+          `${profile?.display_name || currentUser.email} (${currentRole})`;
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+
+        await Promise.all([loadPhotosFromSupabase(), loadScratchStates()]);
+        if (activeFolderId) {
+          document.getElementById('dashboard-view').classList.add('hidden');
+          document.getElementById('folder-view').classList.remove('hidden');
+          renderFolderPhotos();
+        } else {
+          document.getElementById('folder-view').classList.add('hidden');
+          document.getElementById('dashboard-view').classList.remove('hidden');
+          renderFolders();
+        }
+
+        if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
+        activeChannel = supabase.channel('garden-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'scratch_states' }, async (payload) => {
+            const rowUserId = payload.new?.user_id || payload.old?.user_id;
+            if (!currentUser || (rowUserId && rowUserId !== currentUser.id)) return;
+            await loadScratchStates();
+            if (activeFolderId) renderFolderPhotos();
+            else renderFolders();
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, async () => {
+            await loadPhotosFromSupabase();
+            if (activeFolderId) renderFolderPhotos();
+            else renderFolders();
+          })
+          .subscribe();
+      } finally {
+        isSyncingSession = false;
+      }
     }
+
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'INITIAL_SESSION') return;
+      await initSession(session);
+    });
 
     initPetals();
     initSession();
@@ -608,42 +653,83 @@ async function initSession() {
       const roleKey = document.getElementById('user-select').value;
       const password = document.getElementById('login-password').value;
       const email = USER_EMAILS[roleKey];
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) { showToast(error.message, 'error'); return; }
       document.getElementById('login-password').value = '';
-      await initSession();
+      await initSession(data.session);
       showToast(`Welcome, ${roleKey}!`);
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
       await supabase.auth.signOut();
-      activeFolderId = null;
-      await initSession();
+      await initSession(null);
     });
 
-    document.getElementById('brand-home-btn').addEventListener('click', () => {
+    const goHome = () => {
       activeFolderId = null;
       document.getElementById('folder-view').classList.add('hidden');
       document.getElementById('dashboard-view').classList.remove('hidden');
       renderFolders();
-    });
-    document.getElementById('back-to-folders-btn').addEventListener('click', () => document.getElementById('brand-home-btn').click());
-    document.getElementById('folder-file-input').addEventListener('change', handleUploadFiles);
+    };
+    document.getElementById('brand-home-btn').addEventListener('click', goHome);
+    document.getElementById('back-to-folders-btn').addEventListener('click', goHome);
 
-    document.getElementById('lb-close').addEventListener('click', () => document.getElementById('lightbox').classList.add('hidden'));
-    document.getElementById('lb-prev').addEventListener('click', () => { lbIndex = (lbIndex - 1 + lbList.length) % lbList.length; zoomScale = 1; panX = 0; panY = 0; updateLightbox(); });
-    document.getElementById('lb-next').addEventListener('click', () => { lbIndex = (lbIndex + 1) % lbList.length; zoomScale = 1; panX = 0; panY = 0; updateLightbox(); });
-    document.getElementById('zoom-in-btn').addEventListener('click', () => { zoomScale = Math.min(4, +(zoomScale + 0.35).toFixed(2)); updateLightbox(); });
-    document.getElementById('zoom-out-btn').addEventListener('click', () => { zoomScale = Math.max(0.5, +(zoomScale - 0.35).toFixed(2)); if (zoomScale <= 1) { panX = 0; panY = 0; } updateLightbox(); });
-    document.getElementById('zoom-reset-btn').addEventListener('click', () => { zoomScale = 1; panX = 0; panY = 0; updateLightbox(); });
-    document.getElementById('lb-delete-btn').addEventListener('click', () => document.getElementById('confirm-modal').classList.remove('hidden'));
-    document.getElementById('cancel-delete-btn').addEventListener('click', () => document.getElementById('confirm-modal').classList.add('hidden'));
+    document.getElementById('folder-file-input').addEventListener('change', handleUploadFiles);
+    document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    });
     document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteCurrentPhoto);
+    document.getElementById('lb-delete-btn').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    });
+    document.getElementById('lb-close').addEventListener('click', () => {
+      document.getElementById('lightbox').classList.add('hidden');
+    });
+    document.getElementById('lb-prev').addEventListener('click', () => {
+      if (!lbList.length) return;
+      lbIndex = (lbIndex - 1 + lbList.length) % lbList.length;
+      zoomScale = 1; panX = 0; panY = 0;
+      updateLightbox();
+    });
+    document.getElementById('lb-next').addEventListener('click', () => {
+      if (!lbList.length) return;
+      lbIndex = (lbIndex + 1) % lbList.length;
+      zoomScale = 1; panX = 0; panY = 0;
+      updateLightbox();
+    });
+    document.getElementById('zoom-in-btn').addEventListener('click', () => {
+      zoomScale = Math.min(3, +(zoomScale + 0.25).toFixed(2));
+      updateLightbox();
+    });
+    document.getElementById('zoom-out-btn').addEventListener('click', () => {
+      zoomScale = Math.max(1, +(zoomScale - 0.25).toFixed(2));
+      if (zoomScale === 1) { panX = 0; panY = 0; }
+      updateLightbox();
+    });
+    document.getElementById('zoom-reset-btn').addEventListener('click', () => {
+      zoomScale = 1; panX = 0; panY = 0;
+      updateLightbox();
+    });
 
     const lbImg = document.getElementById('lb-img');
-    lbImg.addEventListener('mousedown', (e) => { if (zoomScale <= 1) return; isDragging = true; startX = e.clientX - panX; startY = e.clientY - panY; });
-    window.addEventListener('mousemove', (e) => { if (!isDragging) return; panX = e.clientX - startX; panY = e.clientY - startY; updateLightbox(); });
-    window.addEventListener('mouseup', () => { isDragging = false; });
+    lbImg.addEventListener('pointerdown', (e) => {
+      if (zoomScale <= 1) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      lbImg.style.cursor = 'grabbing';
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateLightbox();
+    });
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      lbImg.style.cursor = 'grab';
+    });
   </script>
 </body>
 </html>
