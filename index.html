@@ -441,15 +441,6 @@
   scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
   scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
 }
-  const { data, error } = await supabase
-    .from('scratch_states')
-    .select('target_type, target_id, revealed')
-    .eq('user_id', currentUser.id)
-    .eq('revealed', true);
-  if (error) return;
-  scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
-  scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
-}
     function renderFolders() {
       const grid = document.getElementById('folders-grid');
       grid.innerHTML = FOLDERS.map((folder) => {
