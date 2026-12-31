@@ -135,38 +135,6 @@
     .greeting-title { font-size: clamp(1.6rem, 4.5vw, 2.5rem); background: linear-gradient(135deg, #6b21a8, #db2777); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 6px; }
     .greeting-sub { color: var(--text-muted); font-size: 0.95rem; }
 
-    .life-counter {
-      margin-top: 16px;
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 720px) {
-      .life-counter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    .life-unit {
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(126, 34, 206, 0.16);
-      border-radius: 14px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-    .life-num {
-      display: block;
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--purple-dark);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-    .life-label {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
     .folders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
     @media (max-width: 768px) { .folders-grid { grid-template-columns: 1fr; gap: 16px; } }
     .folder-card { padding: 14px; display: flex; flex-direction: column; gap: 12px; text-align: left; width: 100%; }
@@ -205,6 +173,36 @@
     .lb-ctrl { padding: 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 700; font-size: 0.85rem; }
     .lb-ctrl.danger { background: #e11d48; }
     .lb-nav-btn { padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); color: #fff; font-weight: 700; }
+    .life-counter {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .life-counter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .life-unit {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(126, 34, 206, 0.16);
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .life-num {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--purple-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .life-label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
@@ -228,6 +226,11 @@
             <option value="Nani">Nani</option>
             <option value="Sekhar">Sekhar</option>
           </select>
+          <div class="glass greeting-banner">
+        <h1 class="greeting-title">Happy Birthday Bvniii</h1>
+        <p class="greeting-sub">A garden filled with memories, love and little moments</p>
+        <div id="life-counter" class="life-counter" aria-live="polite"></div>
+      </div>
         </div>
 
         <div class="input-group">
@@ -253,8 +256,7 @@
     <section id="dashboard-view" class="container">
       <div class="glass greeting-banner">
         <h1 class="greeting-title">Happy Birthday Bvniii</h1>
-        <p class="greeting-sub" id="greeting-sub">A garden filled with memories, love and little moments</p>
-        <div id="life-counter" class="life-counter" aria-live="polite"></div>
+        <p class="greeting-sub">A garden filled with memories, love and little moments</p>
       </div>
       <div class="folders-grid" id="folders-grid"></div>
     </section>
@@ -322,9 +324,6 @@
     const SUPABASE_URL = 'https://lecfksbteihanmrqblig.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlY2Zrc2J0ZWloYW5tcnFibGlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDA2NTUsImV4cCI6MjExNDExNjY1NX0.vcz4RZe3T_3YPzpHiGc3HLPxKgeP9r8ZdIdwGCyDX1A';
     const BUCKET = 'memories-garden';
-    const DEFAULT_GREETING_SUB = 'A garden filled with memories, love and little moments';
-    const NANI_GREETING_SUB = "You've found an angel. Take good care of her.";
-    const BIRTH_START = new Date(1997, 0, 1, 0, 0, 0);
 
     const USER_EMAILS = {
       Bhanu: 'bhavanikothapalli1997@gmail.com',
@@ -334,7 +333,7 @@
 
     const FOLDERS = [
       { id: 'bhavani', name: 'Bhavani', large: true, grad: 'linear-gradient(135deg, #7e22ce, #db2777)' },
-      { id: 'bhanu-with-nani', name: 'Bhanu with Nani', large: true, grad: 'linear-gradient(135deg, #ec4899, #9333ea)' },
+      { id: 'bhani-with-nani', name: 'Bhani with Nani', large: true, grad: 'linear-gradient(135deg, #ec4899, #9333ea)' },
       { id: 'family', name: 'Family', large: false, grad: 'linear-gradient(135deg, #be185d, #7e22ce)' },
       { id: 'friends', name: 'Friends', large: false, grad: 'linear-gradient(135deg, #c026d3, #fb7185)' },
       { id: 'relatives', name: 'Relatives', large: false, grad: 'linear-gradient(135deg, #6d28d9, #6366f1)' },
@@ -351,7 +350,6 @@
     let scratchedPhotos = new Set();
     let activeChannel = null;
     let isSyncingSession = false;
-    let lifeCounterTimer = null;
 
     let lbList = [];
     let lbIndex = 0;
@@ -364,100 +362,6 @@
       el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => el.remove(), 2600);
-    }
-
-    function setGreetingSub(role) {
-      const subEl = document.getElementById('greeting-sub');
-      if (!subEl) return;
-      subEl.textContent = role === 'nani' ? NANI_GREETING_SUB : DEFAULT_GREETING_SUB;
-    }
-
-    function updateLifeCounter() {
-      const el = document.getElementById('life-counter');
-      if (!el) return;
-      const now = new Date();
-      if (now < BIRTH_START) return;
-
-      let years = now.getFullYear() - BIRTH_START.getFullYear();
-      let anchor = new Date(
-        BIRTH_START.getFullYear() + years,
-        BIRTH_START.getMonth(),
-        BIRTH_START.getDate(),
-        BIRTH_START.getHours(),
-        BIRTH_START.getMinutes(),
-        BIRTH_START.getSeconds()
-      );
-      if (anchor > now) {
-        years--;
-        anchor = new Date(
-          BIRTH_START.getFullYear() + years,
-          BIRTH_START.getMonth(),
-          BIRTH_START.getDate(),
-          BIRTH_START.getHours(),
-          BIRTH_START.getMinutes(),
-          BIRTH_START.getSeconds()
-        );
-      }
-
-      let months = (now.getFullYear() - anchor.getFullYear()) * 12 + (now.getMonth() - anchor.getMonth());
-      let monthAnchor = new Date(
-        anchor.getFullYear(),
-        anchor.getMonth() + months,
-        anchor.getDate(),
-        anchor.getHours(),
-        anchor.getMinutes(),
-        anchor.getSeconds()
-      );
-      if (monthAnchor > now) {
-        months--;
-        monthAnchor = new Date(
-          anchor.getFullYear(),
-          anchor.getMonth() + months,
-          anchor.getDate(),
-          anchor.getHours(),
-          anchor.getMinutes(),
-          anchor.getSeconds()
-        );
-      }
-
-      const diffMs = Math.max(0, now - monthAnchor);
-      const totalSec = Math.floor(diffMs / 1000);
-      const totalDays = Math.floor(totalSec / 86400);
-      const weeks = Math.floor(totalDays / 7);
-      const days = totalDays % 7;
-      const hours = Math.floor((totalSec % 86400) / 3600);
-      const minutes = Math.floor((totalSec % 3600) / 60);
-      const seconds = totalSec % 60;
-
-      const parts = [
-        ['Years', years],
-        ['Months', months],
-        ['Weeks', weeks],
-        ['Days', days],
-        ['Hours', hours],
-        ['Minutes', minutes],
-        ['Seconds', seconds]
-      ];
-
-      el.innerHTML = parts.map(([label, val]) => `
-        <div class="life-unit">
-          <span class="life-num">${String(val).padStart(label === 'Years' ? 1 : 2, '0')}</span>
-          <span class="life-label">${label}</span>
-        </div>
-      `).join('');
-    }
-
-    function startLifeCounter() {
-      updateLifeCounter();
-      if (lifeCounterTimer) clearInterval(lifeCounterTimer);
-      lifeCounterTimer = setInterval(updateLifeCounter, 1000);
-    }
-
-    function stopLifeCounter() {
-      if (lifeCounterTimer) {
-        clearInterval(lifeCounterTimer);
-        lifeCounterTimer = null;
-      }
     }
 
     function initPetals() {
@@ -607,6 +511,8 @@
 
     function openFolder(folderId) {
       activeFolderId = folderId;
+      const input = document.getElementById('folder-file-input');
+      if (input) input.dataset.folderId = folderId;
       const folder = FOLDERS.find(f => f.id === folderId);
       document.getElementById('folder-view-title').textContent = folder.name;
       document.getElementById('dashboard-view').classList.add('hidden');
@@ -641,16 +547,24 @@
 
     async function handleUploadFiles(e) {
       const files = Array.from(e.target.files || []);
-      if (!files.length || !activeFolderId || !currentUser) return;
+      if (!files.length || !currentUser) return;
+
+      const targetFolder = activeFolderId || e.target?.dataset?.folderId || '';
+      if (!targetFolder) {
+        showToast('Please open a folder first before uploading', 'error');
+        e.target.value = '';
+        return;
+      }
+
       let count = 0;
       for (const file of files) {
         if (!file.type.startsWith('image/')) continue;
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const path = `${activeFolderId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
+        const path = `${targetFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
         const up = await supabase.storage.from(BUCKET).upload(path, file);
         if (up.error) { showToast(up.error.message, 'error'); continue; }
         const ins = await supabase.from('photos').insert({
-          folder_slug: activeFolderId,
+          folder_slug: targetFolder,
           storage_path: path,
           caption: file.name,
           uploaded_by: currentUser.id
@@ -665,7 +579,6 @@
       e.target.value = '';
       if (count > 0) { renderFolderPhotos(); showToast(`Uploaded ${count} photo(s)!`); }
     }
-
     function openLightbox(photoId) {
       lbList = photos.filter(p => (p.folder_slug || p.folder_id) === activeFolderId);
       lbIndex = lbList.findIndex(p => p.id === photoId);
@@ -715,8 +628,6 @@
         currentUser = session?.user || null;
 
         if (!currentUser) {
-          stopLifeCounter();
-          setGreetingSub('viewer');
           if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
           scratchedFolders = new Set();
           scratchedPhotos = new Set();
@@ -737,12 +648,10 @@
         if (profileError) showToast(profileError.message, 'error');
 
         currentRole = (profile?.role || 'viewer').toLowerCase();
-        setGreetingSub(currentRole);
         document.getElementById('active-user-pill').textContent =
           `${profile?.display_name || currentUser.email} (${currentRole})`;
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('app-shell').classList.remove('hidden');
-        startLifeCounter();
 
         await Promise.all([loadPhotosFromSupabase(), loadScratchStates()]);
         if (activeFolderId) {
@@ -796,7 +705,6 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
-      stopLifeCounter();
       await supabase.auth.signOut();
       await initSession(null);
     });
