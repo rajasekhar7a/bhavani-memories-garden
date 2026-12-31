@@ -450,7 +450,6 @@
   scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
   scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
 }
-
     function renderFolders() {
       const grid = document.getElementById('folders-grid');
       grid.innerHTML = FOLDERS.map((folder) => {
