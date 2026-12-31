@@ -135,6 +135,38 @@
     .greeting-title { font-size: clamp(1.6rem, 4.5vw, 2.5rem); background: linear-gradient(135deg, #6b21a8, #db2777); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 6px; }
     .greeting-sub { color: var(--text-muted); font-size: 0.95rem; }
 
+    .life-counter {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .life-counter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .life-unit {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(126, 34, 206, 0.16);
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .life-num {
+      display: block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--purple-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .life-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
     .folders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
     @media (max-width: 768px) { .folders-grid { grid-template-columns: 1fr; gap: 16px; } }
     .folder-card { padding: 14px; display: flex; flex-direction: column; gap: 12px; text-align: left; width: 100%; }
@@ -173,36 +205,6 @@
     .lb-ctrl { padding: 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 700; font-size: 0.85rem; }
     .lb-ctrl.danger { background: #e11d48; }
     .lb-nav-btn { padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); color: #fff; font-weight: 700; }
-    .life-counter {
-      margin-top: 16px;
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 720px) {
-      .life-counter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    .life-unit {
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(126, 34, 206, 0.16);
-      border-radius: 14px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-    .life-num {
-      display: block;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--purple-dark);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-    .life-label {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
   </style>
 </head>
 <body>
@@ -226,11 +228,6 @@
             <option value="Nani">Nani</option>
             <option value="Sekhar">Sekhar</option>
           </select>
-          <div class="glass greeting-banner">
-        <h1 class="greeting-title">Happy Birthday Bvniii</h1>
-        <p class="greeting-sub">A garden filled with memories, love and little moments</p>
-        <div id="life-counter" class="life-counter" aria-live="polite"></div>
-      </div>
         </div>
 
         <div class="input-group">
@@ -256,7 +253,8 @@
     <section id="dashboard-view" class="container">
       <div class="glass greeting-banner">
         <h1 class="greeting-title">Happy Birthday Bvniii</h1>
-        <p class="greeting-sub">A garden filled with memories, love and little moments</p>
+        <p class="greeting-sub" id="greeting-sub">A garden filled with memories, love and little moments</p>
+        <div id="life-counter" class="life-counter" aria-live="polite"></div>
       </div>
       <div class="folders-grid" id="folders-grid"></div>
     </section>
@@ -324,6 +322,9 @@
     const SUPABASE_URL = 'https://lecfksbteihanmrqblig.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxlY2Zrc2J0ZWloYW5tcnFibGlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDA2NTUsImV4cCI6MjExNDExNjY1NX0.vcz4RZe3T_3YPzpHiGc3HLPxKgeP9r8ZdIdwGCyDX1A';
     const BUCKET = 'memories-garden';
+    const DEFAULT_GREETING_SUB = 'A garden filled with memories, love and little moments';
+    const NANI_GREETING_SUB = "You've found an angel. Take good care of her.";
+    const BIRTH_START = new Date(1997, 0, 1, 0, 0, 0);
 
     const USER_EMAILS = {
       Bhanu: 'bhavanikothapalli1997@gmail.com',
@@ -350,6 +351,7 @@
     let scratchedPhotos = new Set();
     let activeChannel = null;
     let isSyncingSession = false;
+    let lifeCounterTimer = null;
 
     let lbList = [];
     let lbIndex = 0;
@@ -362,6 +364,104 @@
       el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => el.remove(), 2600);
+    }
+
+    function usesScratchReveal() {
+      return currentRole !== 'sekhar';
+    }
+
+    function setGreetingSub(role) {
+      const subEl = document.getElementById('greeting-sub');
+      if (!subEl) return;
+      subEl.textContent = role === 'nani' ? NANI_GREETING_SUB : DEFAULT_GREETING_SUB;
+    }
+
+    function updateLifeCounter() {
+      const el = document.getElementById('life-counter');
+      if (!el) return;
+      const now = new Date();
+      if (now < BIRTH_START) return;
+
+      let years = now.getFullYear() - BIRTH_START.getFullYear();
+      let anchor = new Date(
+        BIRTH_START.getFullYear() + years,
+        BIRTH_START.getMonth(),
+        BIRTH_START.getDate(),
+        BIRTH_START.getHours(),
+        BIRTH_START.getMinutes(),
+        BIRTH_START.getSeconds()
+      );
+      if (anchor > now) {
+        years--;
+        anchor = new Date(
+          BIRTH_START.getFullYear() + years,
+          BIRTH_START.getMonth(),
+          BIRTH_START.getDate(),
+          BIRTH_START.getHours(),
+          BIRTH_START.getMinutes(),
+          BIRTH_START.getSeconds()
+        );
+      }
+
+      let months = (now.getFullYear() - anchor.getFullYear()) * 12 + (now.getMonth() - anchor.getMonth());
+      let monthAnchor = new Date(
+        anchor.getFullYear(),
+        anchor.getMonth() + months,
+        anchor.getDate(),
+        anchor.getHours(),
+        anchor.getMinutes(),
+        anchor.getSeconds()
+      );
+      if (monthAnchor > now) {
+        months--;
+        monthAnchor = new Date(
+          anchor.getFullYear(),
+          anchor.getMonth() + months,
+          anchor.getDate(),
+          anchor.getHours(),
+          anchor.getMinutes(),
+          anchor.getSeconds()
+        );
+      }
+
+      const diffMs = Math.max(0, now - monthAnchor);
+      const totalSec = Math.floor(diffMs / 1000);
+      const totalDays = Math.floor(totalSec / 86400);
+      const weeks = Math.floor(totalDays / 7);
+      const days = totalDays % 7;
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+
+      const parts = [
+        ['Years', years],
+        ['Months', months],
+        ['Weeks', weeks],
+        ['Days', days],
+        ['Hours', hours],
+        ['Minutes', minutes],
+        ['Seconds', seconds]
+      ];
+
+      el.innerHTML = parts.map(([label, val]) => `
+        <div class="life-unit">
+          <span class="life-num">${String(val).padStart(label === 'Years' ? 1 : 2, '0')}</span>
+          <span class="life-label">${label}</span>
+        </div>
+      `).join('');
+    }
+
+    function startLifeCounter() {
+      updateLifeCounter();
+      if (lifeCounterTimer) clearInterval(lifeCounterTimer);
+      lifeCounterTimer = setInterval(updateLifeCounter, 1000);
+    }
+
+    function stopLifeCounter() {
+      if (lifeCounterTimer) {
+        clearInterval(lifeCounterTimer);
+        lifeCounterTimer = null;
+      }
     }
 
     function initPetals() {
@@ -383,18 +483,6 @@
         p.style.animationDelay = `${-Math.random() * duration}s`;
         layer.appendChild(p);
       }
-    }
-
-    async function syncScratchToDB(targetType, targetId) {
-      if (!currentUser) return;
-      const { error } = await supabase.from('scratch_states').upsert({
-        user_id: currentUser.id,
-        target_type: targetType,
-        target_id: targetId,
-        revealed: true,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id,target_type,target_id' });
-      if (error) showToast(error.message, 'error');
     }
 
     function attachScratchCanvas(canvas, labelText, targetType, targetId) {
@@ -433,7 +521,6 @@
           canvas.classList.add('revealed');
           if (targetType === 'folder') scratchedFolders.add(targetId);
           else scratchedPhotos.add(targetId);
-          syncScratchToDB(targetType, targetId);
         }
       };
       const scratchAt = (e) => {
@@ -463,27 +550,11 @@
       }));
     }
 
-    async function loadScratchStates() {
-      if (!currentUser) {
-        scratchedFolders = new Set();
-        scratchedPhotos = new Set();
-        return;
-      }
-      const { data, error } = await supabase
-        .from('scratch_states')
-        .select('target_type, target_id, revealed')
-        .eq('user_id', currentUser.id)
-        .eq('revealed', true);
-      if (error) { showToast(error.message, 'error'); return; }
-      scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
-      scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
-    }
-
     function renderFolders() {
       const grid = document.getElementById('folders-grid');
       grid.innerHTML = FOLDERS.map((folder) => {
         const list = photos.filter(p => (p.folder_slug || p.folder_id) === folder.id);
-        const isRevealed = scratchedFolders.has(folder.id);
+        const isRevealed = !usesScratchReveal() || scratchedFolders.has(folder.id);
         const coverHtml = list.length > 0 && list[0].url
           ? `<img src="${list[0].url}" alt="${folder.name}" loading="lazy" />`
           : `<span>${folder.name}</span>`;
@@ -503,7 +574,10 @@
         const canvas = btn.querySelector('.scratch-canvas');
         if (canvas) requestAnimationFrame(() => attachScratchCanvas(canvas, 'Scratch to Reveal', 'folder', folderId));
         btn.addEventListener('click', () => {
-          if (!scratchedFolders.has(folderId)) { showToast('Scratch the folder to reveal it first', 'info'); return; }
+          if (usesScratchReveal() && !scratchedFolders.has(folderId)) {
+            showToast('Scratch the folder to reveal it first', 'info');
+            return;
+          }
           openFolder(folderId);
         });
       });
@@ -529,7 +603,7 @@
       empty.classList.add('hidden');
 
       grid.innerHTML = list.map((p) => {
-        const isRevealed = scratchedPhotos.has(p.id);
+        const isRevealed = !usesScratchReveal() || scratchedPhotos.has(p.id);
         const canvasHtml = isRevealed ? '' : `<canvas class="scratch-canvas" data-photo="${p.id}"></canvas>`;
         return `<div class="glass photo-card" data-photo-id="${p.id}"><div class="photo-thumb-wrap scratch-wrap"><img src="${p.url}" alt="${p.caption || 'Memory'}" loading="lazy" />${canvasHtml}</div></div>`;
       }).join('');
@@ -539,7 +613,10 @@
         const canvas = card.querySelector('.scratch-canvas');
         if (canvas) requestAnimationFrame(() => attachScratchCanvas(canvas, 'Scratch to Reveal', 'photo', id));
         card.addEventListener('click', () => {
-          if (!scratchedPhotos.has(id)) { showToast('Scratch the photo to reveal it first', 'info'); return; }
+          if (usesScratchReveal() && !scratchedPhotos.has(id)) {
+            showToast('Scratch the photo to reveal it first', 'info');
+            return;
+          }
           openLightbox(id);
         });
       });
@@ -579,6 +656,7 @@
       e.target.value = '';
       if (count > 0) { renderFolderPhotos(); showToast(`Uploaded ${count} photo(s)!`); }
     }
+
     function openLightbox(photoId) {
       lbList = photos.filter(p => (p.folder_slug || p.folder_id) === activeFolderId);
       lbIndex = lbList.findIndex(p => p.id === photoId);
@@ -628,6 +706,8 @@
         currentUser = session?.user || null;
 
         if (!currentUser) {
+          stopLifeCounter();
+          setGreetingSub('viewer');
           if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
           scratchedFolders = new Set();
           scratchedPhotos = new Set();
@@ -648,12 +728,14 @@
         if (profileError) showToast(profileError.message, 'error');
 
         currentRole = (profile?.role || 'viewer').toLowerCase();
+        setGreetingSub(currentRole);
         document.getElementById('active-user-pill').textContent =
           `${profile?.display_name || currentUser.email} (${currentRole})`;
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('app-shell').classList.remove('hidden');
+        startLifeCounter();
 
-        await Promise.all([loadPhotosFromSupabase(), loadScratchStates()]);
+        await loadPhotosFromSupabase();
         if (activeFolderId) {
           document.getElementById('dashboard-view').classList.add('hidden');
           document.getElementById('folder-view').classList.remove('hidden');
@@ -666,13 +748,6 @@
 
         if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
         activeChannel = supabase.channel('garden-sync')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'scratch_states' }, async (payload) => {
-            const rowUserId = payload.new?.user_id || payload.old?.user_id;
-            if (!currentUser || (rowUserId && rowUserId !== currentUser.id)) return;
-            await loadScratchStates();
-            if (activeFolderId) renderFolderPhotos();
-            else renderFolders();
-          })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, async () => {
             await loadPhotosFromSupabase();
             if (activeFolderId) renderFolderPhotos();
@@ -705,6 +780,7 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
+      stopLifeCounter();
       await supabase.auth.signOut();
       await initSession(null);
     });
