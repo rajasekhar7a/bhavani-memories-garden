@@ -426,7 +426,7 @@
       }));
     }
 
-   async function loadScratchStates() {
+    async function loadScratchStates() {
   if (!currentUser) {
     scratchedFolders = new Set();
     scratchedPhotos = new Set();
@@ -441,6 +441,7 @@
   scratchedFolders = new Set((data || []).filter(r => r.target_type === 'folder').map(r => r.target_id));
   scratchedPhotos = new Set((data || []).filter(r => r.target_type === 'photo').map(r => r.target_id));
 }
+
     function renderFolders() {
       const grid = document.getElementById('folders-grid');
       grid.innerHTML = FOLDERS.map((folder) => {
@@ -564,6 +565,8 @@
       showToast('Photo deleted', 'info');
       if (!lbList.length) document.getElementById('lightbox').classList.add('hidden');
       else { lbIndex = Math.min(lbIndex, lbList.length - 1); updateLightbox(); }
+    }
+async function initSession() {
     if (!currentUser) {
   if (activeChannel) { await supabase.removeChannel(activeChannel); activeChannel = null; }
   scratchedFolders = new Set();
@@ -596,6 +599,7 @@
   })
   .subscribe();
     }
+
     initPetals();
     initSession();
 
