@@ -15,9 +15,9 @@
       --rose-main: #db2777;
       --text-main: #3b1d52;
       --text-muted: #6b4c82;
-      --card-bg: rgba(255, 255, 255, 0.78);
-      --card-border: rgba(255, 255, 255, 0.92);
-      --shadow-soft: 0 14px 40px -12px rgba(91, 33, 182, 0.2);
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --card-border: rgba(255, 255, 255, 0.94);
+      --shadow-soft: 0 12px 32px -12px rgba(91, 33, 182, 0.18);
       --radius-lg: 24px;
       --radius-md: 16px;
     }
@@ -30,14 +30,9 @@
       min-height: 100vh;
       background-color: #d8e8c8;
       background-image:
-        radial-gradient(circle at 12% 22%, rgba(250, 204, 21, 0.75) 0%, rgba(250, 204, 21, 0) 22%),
-        radial-gradient(circle at 28% 18%, rgba(244, 114, 182, 0.72) 0%, rgba(244, 114, 182, 0) 20%),
-        radial-gradient(circle at 52% 14%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 24%),
-        radial-gradient(circle at 76% 20%, rgba(192, 132, 252, 0.72) 0%, rgba(192, 132, 252, 0) 22%),
-        radial-gradient(circle at 88% 36%, rgba(251, 146, 60, 0.7) 0%, rgba(251, 146, 60, 0) 22%),
-        radial-gradient(circle at 18% 58%, rgba(168, 85, 247, 0.65) 0%, rgba(168, 85, 247, 0) 24%),
-        radial-gradient(circle at 42% 72%, rgba(244, 114, 182, 0.75) 0%, rgba(244, 114, 182, 0) 22%),
-        radial-gradient(circle at 68% 66%, rgba(253, 224, 71, 0.78) 0%, rgba(253, 224, 71, 0) 24%),
+        radial-gradient(circle at 12% 22%, rgba(250, 204, 21, 0.72) 0%, rgba(250, 204, 21, 0) 24%),
+        radial-gradient(circle at 76% 20%, rgba(192, 132, 252, 0.7) 0%, rgba(192, 132, 252, 0) 24%),
+        radial-gradient(circle at 42% 72%, rgba(244, 114, 182, 0.72) 0%, rgba(244, 114, 182, 0) 24%),
         linear-gradient(165deg, #fef08a 0%, #fbcfe8 30%, #e9d5ff 58%, #bbf7d0 86%, #86efac 100%);
       background-attachment: fixed;
       overflow-x: hidden;
@@ -46,8 +41,8 @@
 
     .sunlight-glow {
       position: fixed; top: -120px; left: 50%; transform: translateX(-50%);
-      width: min(90vw, 720px); height: 360px;
-      background: radial-gradient(circle, rgba(255, 250, 220, 0.8) 0%, rgba(255, 245, 200, 0) 70%);
+      width: min(90vw, 720px); height: 340px;
+      background: radial-gradient(circle, rgba(255, 250, 220, 0.75) 0%, rgba(255, 245, 200, 0) 70%);
       pointer-events: none; z-index: 0;
     }
 
@@ -55,20 +50,24 @@
       position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5;
     }
     .petal {
-      position: absolute; top: -40px; border-radius: 150% 0 150% 0; opacity: 0.72;
+      position: absolute; top: -40px; border-radius: 150% 0 150% 0; opacity: 0.7;
       will-change: transform, opacity; animation: petalFall linear infinite;
     }
     @keyframes petalFall {
       0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
-      10% { opacity: 0.75; }
-      90% { opacity: 0.7; }
+      10% { opacity: 0.72; }
+      90% { opacity: 0.68; }
       100% { transform: translate3d(80px, 115vh, 0) rotate(360deg); opacity: 0; }
     }
     .hidden { display: none !important; }
 
     .glass {
-      background: var(--card-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--card-border); box-shadow: var(--shadow-soft); border-radius: var(--radius-lg);
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      border-radius: var(--radius-lg);
     }
 
     button { font-family: inherit; cursor: pointer; border: none; background: none; transition: transform 0.16s ease, opacity 0.2s ease; }
@@ -80,7 +79,7 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.96rem;
     }
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.9); color: var(--purple-dark); border: 1px solid rgba(126, 34, 206, 0.22);
+      background: rgba(255, 255, 255, 0.92); color: var(--purple-dark); border: 1px solid rgba(126, 34, 206, 0.22);
       font-weight: 600; padding: 10px 16px; border-radius: var(--radius-md);
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.9rem;
     }
@@ -105,8 +104,8 @@
     .welcome-sub { font-size: 0.98rem; color: #581c87; margin-bottom: 22px; }
 
     .login-card {
-      width: 100%; max-width: 420px; padding: 28px 24px; background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 20px;
+      width: 100%; max-width: 420px; padding: 28px 24px; background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.92); border-radius: 20px;
       box-shadow: 0 18px 42px -12px rgba(88, 28, 135, 0.25);
     }
     .login-card-title { font-size: 1.3rem; color: #7e22ce; margin-bottom: 4px; }
@@ -145,7 +144,7 @@
       .life-counter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .life-unit {
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid rgba(126, 34, 206, 0.16);
       border-radius: 14px;
       padding: 8px 6px;
@@ -183,7 +182,7 @@
 
     .add-photos-panel {
       width: 100%; padding: 20px; margin-bottom: 22px; border: 2px dashed rgba(126, 34, 206, 0.35);
-      border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.72);
+      border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.78);
       display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; cursor: pointer;
     }
 
@@ -269,8 +268,8 @@
       </div>
 
       <label for="folder-file-input" class="add-photos-panel">
-        <span class="btn-primary">Add photos</span>
-        <span style="font-size: 0.85rem; color: var(--text-muted);">Tap to upload photos to Supabase Storage</span>
+        <span class="btn-primary" id="upload-btn-label">Add photos</span>
+        <span id="upload-hint" style="font-size: 0.85rem; color: var(--text-muted);">Tap to upload photos (auto-compressed for fast loading)</span>
         <input id="folder-file-input" type="file" accept="image/*" multiple class="hidden" />
       </label>
 
@@ -376,6 +375,38 @@
       subEl.textContent = role === 'nani' ? NANI_GREETING_SUB : DEFAULT_GREETING_SUB;
     }
 
+    async function compressImage(file, maxWidth = 1400, quality = 0.82) {
+      if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob || blob.size >= file.size) { resolve(file); return; }
+              const outName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+              resolve(new File([blob], outName, { type: 'image/jpeg' }));
+            },
+            'image/jpeg',
+            quality
+          );
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+
     function updateLifeCounter() {
       const el = document.getElementById('life-counter');
       if (!el) return;
@@ -470,11 +501,11 @@
       layer.dataset.ready = '1';
 
       const colors = ['#f9a8d4', '#e9d5ff', '#fbcfe8', '#fde68a', '#d8b4fe', '#f472b6'];
-      for (let i = 0; i < 32; i++) {
+      for (let i = 0; i < 20; i++) {
         const p = document.createElement('div');
         p.className = 'petal';
-        const size = 10 + Math.random() * 14;
-        const duration = 9 + Math.random() * 9;
+        const size = 10 + Math.random() * 12;
+        const duration = 10 + Math.random() * 8;
         p.style.width = `${size}px`;
         p.style.height = `${size * 1.25}px`;
         p.style.left = `${Math.random() * 100}%`;
@@ -544,10 +575,16 @@
         .select('id, folder_slug, storage_path, caption, uploaded_by, created_at')
         .order('created_at', { ascending: false });
       if (error) { showToast(error.message, 'error'); return; }
-      photos = await Promise.all((data || []).map(async (row) => {
-        const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(row.storage_path, 3600);
-        return { ...row, url: signed?.signedUrl || '' };
-      }));
+      const rows = data || [];
+      if (!rows.length) { photos = []; return; }
+
+      const paths = rows.map(r => r.storage_path).filter(Boolean);
+      const { data: signedList } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 3600);
+      const urlMap = new Map();
+      (signedList || []).forEach(item => {
+        if (item.path && item.signedUrl) urlMap.set(item.path, item.signedUrl);
+      });
+      photos = rows.map(row => ({ ...row, url: urlMap.get(row.storage_path) || '' }));
     }
 
     function renderFolders() {
@@ -556,7 +593,7 @@
         const list = photos.filter(p => (p.folder_slug || p.folder_id) === folder.id);
         const isRevealed = !usesScratchReveal() || scratchedFolders.has(folder.id);
         const coverHtml = list.length > 0 && list[0].url
-          ? `<img src="${list[0].url}" alt="${folder.name}" loading="lazy" />`
+          ? `<img src="${list[0].url}" alt="${folder.name}" loading="lazy" decoding="async" />`
           : `<span>${folder.name}</span>`;
         const canvasHtml = isRevealed ? '' : `<canvas class="scratch-canvas" data-folder="${folder.id}"></canvas>`;
         return `
@@ -605,7 +642,7 @@
       grid.innerHTML = list.map((p) => {
         const isRevealed = !usesScratchReveal() || scratchedPhotos.has(p.id);
         const canvasHtml = isRevealed ? '' : `<canvas class="scratch-canvas" data-photo="${p.id}"></canvas>`;
-        return `<div class="glass photo-card" data-photo-id="${p.id}"><div class="photo-thumb-wrap scratch-wrap"><img src="${p.url}" alt="${p.caption || 'Memory'}" loading="lazy" />${canvasHtml}</div></div>`;
+        return `<div class="glass photo-card" data-photo-id="${p.id}"><div class="photo-thumb-wrap scratch-wrap"><img src="${p.url}" alt="${p.caption || 'Memory'}" loading="lazy" decoding="async" />${canvasHtml}</div></div>`;
       }).join('');
 
       grid.querySelectorAll('.photo-card').forEach((card) => {
@@ -623,8 +660,8 @@
     }
 
     async function handleUploadFiles(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length || !currentUser) return;
+      const rawFiles = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+      if (!rawFiles.length || !currentUser) return;
 
       const targetFolder = activeFolderId || e.target?.dataset?.folderId || '';
       if (!targetFolder) {
@@ -633,28 +670,37 @@
         return;
       }
 
-      let count = 0;
-      for (const file of files) {
-        if (!file.type.startsWith('image/')) continue;
+      const btnLabel = document.getElementById('upload-btn-label');
+      const hint = document.getElementById('upload-hint');
+      if (btnLabel) btnLabel.textContent = `Uploading ${rawFiles.length}...`;
+      if (hint) hint.textContent = 'Compressing & uploading in parallel...';
+
+      const results = await Promise.all(rawFiles.map(async (rawFile) => {
+        const file = await compressImage(rawFile);
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const path = `${targetFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
-        const up = await supabase.storage.from(BUCKET).upload(path, file);
-        if (up.error) { showToast(up.error.message, 'error'); continue; }
+        const up = await supabase.storage.from(BUCKET).upload(path, file, { cacheControl: '3600' });
+        if (up.error) { showToast(up.error.message, 'error'); return null; }
         const ins = await supabase.from('photos').insert({
           folder_slug: targetFolder,
           storage_path: path,
-          caption: file.name,
+          caption: rawFile.name,
           uploaded_by: currentUser.id
         }).select().single();
-        if (ins.error) { showToast(ins.error.message, 'error'); continue; }
-        if (ins.data) {
-          const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
-          photos.unshift({ ...ins.data, url: signed?.signedUrl || '' });
-          count++;
-        }
+        if (ins.error) { showToast(ins.error.message, 'error'); return null; }
+        const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
+        return { ...ins.data, url: signed?.signedUrl || '' };
+      }));
+
+      const uploaded = results.filter(Boolean);
+      if (uploaded.length) {
+        photos.unshift(...uploaded);
+        renderFolderPhotos();
+        showToast(`Uploaded ${uploaded.length} photo(s)!`);
       }
       e.target.value = '';
-      if (count > 0) { renderFolderPhotos(); showToast(`Uploaded ${count} photo(s)!`); }
+      if (btnLabel) btnLabel.textContent = 'Add photos';
+      if (hint) hint.textContent = 'Tap to upload photos (auto-compressed for fast loading)';
     }
 
     function openLightbox(photoId) {
